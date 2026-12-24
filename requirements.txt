@@ -1,4 +1,4 @@
-fastapi
-uvicorn[standard]
-pydantic
-python-dotenv
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+pydantic>=2,<3
+kubernetes>=29
