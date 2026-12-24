@@ -36,6 +36,7 @@ def collect_evidence(api, namespace: str, pod_name: str) -> dict:
             {
                 "name": status.name,
                 "ready": status.ready,
+                "running": bool(status.state and status.state.running),
                 "restart_count": status.restart_count,
                 "waiting_reason": waiting.reason if waiting else None,
                 "waiting_message": waiting.message if waiting else None,

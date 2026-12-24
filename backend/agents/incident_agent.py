@@ -42,7 +42,11 @@ def _diagnose_container(c: dict):
             "Check that referenced ConfigMaps, Secrets and keys exist.",
             [waiting, c["waiting_message"]],
         )
-    if waiting == "CrashLoopBackOff":
+    # Between restarts the container can show as terminated instead of CrashLoopBackOff.
+    crashed_again = (
+        not c["running"] and c["restart_count"] >= 2 and c["exit_code"] not in (None, 0)
+    )
+    if waiting == "CrashLoopBackOff" or crashed_again:
         return _finding(
             "CrashLoopBackOff", name,
             "The container starts and then exits repeatedly.",

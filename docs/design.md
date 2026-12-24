@@ -12,5 +12,5 @@
 - It names the symptom better than the root cause. A CrashLoopBackOff still needs someone to read the logs.
 - Events expire (after one hour by default), so older probe or scheduling failures are missed.
 - It looks at one pod at one moment. It does not see deployments, nodes, dependencies or recent rollouts.
-- A container caught between restarts may show no finding. The status is then `unknown`, so ask again.
+- Early in a crash loop (fewer than two restarts), a container caught between restarts may show no finding. The status is then `unknown`, so ask again.
 - A multi-container pod gets at most one probe finding, which may not say which container failed.

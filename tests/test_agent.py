@@ -10,7 +10,7 @@ from backend.main import app
 
 
 def container(**overrides):
-    base = dict(name="app", ready=False, restart_count=0, waiting_reason=None,
+    base = dict(name="app", ready=False, running=False, restart_count=0, waiting_reason=None,
                 waiting_message=None, terminated_reason=None, exit_code=None, logs=[])
     return {**base, **overrides}
 
@@ -34,6 +34,13 @@ def test_container_issues(state, expected):
     result = analyze_incident("demo", "pod", evidence(container(**state)))
     assert issues(result) == [expected]
     assert result["status"] == "issues_found"
+
+
+def test_crash_loop_seen_between_restarts():
+    state = {"terminated_reason": "Error", "exit_code": 1, "restart_count": 3}
+    assert issues(analyze_incident("d", "p", evidence(container(**state)))) == ["CrashLoopBackOff"]
+    running = container(running=True, **state)
+    assert issues(analyze_incident("d", "p", evidence(running))) == []
 
 
 def test_recovered_oom_is_not_reported():
@@ -66,7 +73,7 @@ class FakeApi:
             raise ApiException(status=self.error)
         status = NS(
             name="app", ready=False, restart_count=3,
-            state=NS(waiting=NS(reason="CrashLoopBackOff", message="back-off"), terminated=None),
+            state=NS(waiting=NS(reason="CrashLoopBackOff", message="back-off"), terminated=None, running=None),
             last_state=NS(terminated=NS(reason="Error", exit_code=1)),
         )
         return NS(status=NS(phase="Running", init_container_statuses=None, container_statuses=[status]))
