@@ -9,7 +9,8 @@ kubectl config use-context "kind-$CLUSTER"
 
 docker build -t sre-agent:local .
 kind load docker-image sre-agent:local --name "$CLUSTER"
-kubectl apply -f deploy/
+kubectl apply -f deploy/rbac.yaml   # first: it creates the namespace
+kubectl apply -f deploy/deployment.yaml
 kubectl -n sre-agent rollout restart deployment/sre-agent
 kubectl -n sre-agent rollout status deployment/sre-agent --timeout=120s
 kubectl apply -f demo/broken-pods.yaml
