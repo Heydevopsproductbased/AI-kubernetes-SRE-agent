@@ -30,7 +30,12 @@ for pair in crashloop:CrashLoopBackOff bad-image:ImagePullBackOff oom:OOMKilled;
   done
   echo "== $pod"
   echo "$body" | python3 -m json.tool
-  [ -n "$found" ] || { echo "Expected $expected for $pod" >&2; exit 1; }
+  if [ -z "$found" ]; then
+    echo "Expected $expected for $pod. Pod state:" >&2
+    kubectl describe pod "$pod" >&2
+    kubectl get pod "$pod" -o jsonpath='{.status.containerStatuses}' >&2
+    exit 1
+  fi
 done
 
 echo "Done. Remove the cluster with: kind delete cluster --name $CLUSTER"
